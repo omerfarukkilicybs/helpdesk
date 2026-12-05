@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Helpdesk.Models;
 
 public class Ticket
@@ -19,6 +21,17 @@ public class Ticket
         Priority = priority;
         Status = TicketStatus.Open;
         CreatedAt = DateTime.Now;
+    }
+
+    [JsonConstructor]
+    public Ticket(int id, string title, string description, TicketPriority priority, TicketStatus status, DateTime createdAt)
+    {
+        Id = id;
+        Title = title;
+        Description = description;
+        Priority = priority;
+        Status = status;
+        CreatedAt = createdAt;
     }
     public void ChangeStatus(TicketStatus newStatus)
     {
