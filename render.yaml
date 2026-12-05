@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: helpdesk-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:8080
