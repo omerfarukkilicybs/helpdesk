@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: helpdesk-api
+    name: asksomeonewhoknows
     runtime: docker
     plan: free
     region: frankfurt
