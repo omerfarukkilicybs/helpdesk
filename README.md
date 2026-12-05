@@ -41,3 +41,5 @@ docker compose up -d --build
 - [0001 - Start with JSON file storage before SQL](docs/adr/0001-json-storage.md)
 - [0002 - Persist tickets in PostgreSQL via Npgsql and Docker Compose](docs/adr/0002-postgres-with-npgsql.md)
 
+
+Live: https://<https://helpdesk-api-jlxi.onrender.com>.onrender.com/api/health
