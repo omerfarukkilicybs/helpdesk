@@ -4,7 +4,7 @@
 
 An internal IT Helpdesk & Ticketing backend built with **C# (.NET 10)**, **ASP.NET Core Web API**, **PostgreSQL (Npgsql)**, **Docker Compose**, and **GitHub Actions CI/CD**.
 
-**Live Demo:** https://helpdesk-api-jlxi.onrender.com/api/health *(Render free tier — first request may take ~45s to wake up)*
+**Live Demo:** https://helpdesk-api-jlxi.onrender.com *(Web UI + REST API · Render free tier — first request may take ~45s to wake up)*
 
 ## Architecture
 

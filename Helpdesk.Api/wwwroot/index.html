@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IT Helpdesk — Ticketing Dashboard</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #263348;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #14b8a6;
+    --accent-hover: #0d9488;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --emerald: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+  }
+  .brand h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 span.logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--blue));
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #fff;
+  }
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .health-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .health-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .health-pill.online {
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+  .health-pill.online .dot {
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+  }
+  .health-pill.offline {
+    border-color: rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+  }
+  .health-pill.offline .dot { background: var(--rose); }
+  .gh-link {
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: border-color 0.15s;
+  }
+  .gh-link:hover { border-color: var(--accent); }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .stat-label {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .stat-val {
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  /* Main layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .panel h2 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Form */
+  .field { margin-bottom: 12px; }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 78px; }
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #042f2e;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .rule-hint {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgba(20, 184, 166, 0.08);
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  .rule-hint strong { color: #5eead4; }
+
+  /* Filter tabs */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .filter-btn {
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { color: var(--text); border-color: #64748b; }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #042f2e;
+    border-color: var(--accent);
+    font-weight: 800;
+  }
+
+  /* Alert banner */
+  .alert {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .alert.show { display: block; }
+  .alert.error {
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fecdd3;
+  }
+  .alert.success {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #a7f3d0;
+  }
+
+  /* Ticket cards */
+  .ticket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .empty {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    font-size: 0.88rem;
+  }
+  .ticket {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 15px;
+    transition: border-color 0.15s;
+  }
+  .ticket:hover { border-color: #475569; }
+  .ticket-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .ticket-title {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--text);
+  }
+  .ticket-id {
+    color: var(--accent);
+    font-family: ui-monospace, Consolas, monospace;
+    margin-right: 6px;
+  }
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .p-Low { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+  .p-Medium { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .p-High { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .p-Critical { background: rgba(244,63,94,0.22); color: #fda4af; }
+
+  .s-Open { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .s-InProgress { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .s-Resolved { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .s-Closed { background: rgba(100,116,139,0.25); color: #cbd5e1; }
+
+  .ticket-desc {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .ticket-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(51, 65, 85, 0.7);
+  }
+  .ticket-time {
+    font-size: 0.74rem;
+    color: #64748b;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .act-btn {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .act-btn:hover { border-color: var(--accent); color: #5eead4; }
+  .act-btn.current {
+    background: rgba(20, 184, 166, 0.18);
+    border-color: var(--accent);
+    color: #5eead4;
+    cursor: default;
+  }
+
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1><span class="logo">HD</span> IT Helpdesk</h1>
+        <p>Live Ticketing Dashboard · C# (.NET 10) + ASP.NET Core Web API + Docker + PostgreSQL</p>
+      </div>
+      <div class="header-right">
+        <div id="healthPill" class="health-pill">
+          <span class="dot"></span>
+          <span id="healthText">Checking API...</span>
+        </div>
+        <a class="gh-link" href="https://github.com/omerfarukkilicybs/helpdesk" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL TICKETS</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">OPEN</div>
+        <div id="statOpen" class="stat-val" style="color:#93c5fd;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">IN PROGRESS</div>
+        <div id="statProgress" class="stat-val" style="color:#fcd34d;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">RESOLVED / CLOSED</div>
+        <div id="statDone" class="stat-val" style="color:#6ee7b7;">0</div>
+      </div>
+    </section>
+
+    <main class="grid">
+      <section class="panel">
+        <h2>Create New Ticket</h2>
+        <form id="ticketForm" novalidate>
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" type="text" placeholder="e.g. VPN connection fails" />
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="Short details about the issue..."></textarea>
+          </div>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">+ Create Ticket</button>
+        </form>
+        <div class="rule-hint">
+          <strong>Backend Domain Rules Active:</strong><br />
+          • Empty titles are rejected (<code>400</code>).<br />
+          • <code>Open → Closed</code> directly is forbidden.<br />
+          • <code>Closed</code> tickets cannot be modified.<br />
+          Try clicking <strong>Closed</strong> on an <strong>Open</strong> ticket to test live!
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>Tickets</span>
+          <button id="refreshBtn" class="filter-btn" type="button">↻ Refresh</button>
+        </h2>
+
+        <div id="alertBox" class="alert"></div>
+
+        <div class="filters" id="filterBar">
+          <button class="filter-btn active" data-status="">All</button>
+          <button class="filter-btn" data-status="Open">Open</button>
+          <button class="filter-btn" data-status="InProgress">InProgress</button>
+          <button class="filter-btn" data-status="Resolved">Resolved</button>
+          <button class="filter-btn" data-status="Closed">Closed</button>
+        </div>
+
+        <div id="ticketList" class="ticket-list">
+          <div class="empty">Loading tickets from API...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  const STATUSES = ["Open", "InProgress", "Resolved", "Closed"];
+  let currentFilter = "";
+
+  const alertBox = document.getElementById("alertBox");
+  const ticketList = document.getElementById("ticketList");
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showAlert(msg, type) {
+    alertBox.textContent = msg;
+    alertBox.className = `alert show ${type}`;
+    clearTimeout(showAlert._t);
+    showAlert._t = setTimeout(() => { alertBox.className = "alert"; }, 4500);
+  }
+
+  async function checkHealth() {
+    const pill = document.getElementById("healthPill");
+    const text = document.getElementById("healthText");
+    try {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        pill.className = "health-pill online";
+        text.textContent = "API: Online";
+        return;
+      }
+    } catch {}
+    pill.className = "health-pill offline";
+    text.textContent = "API: Offline";
+  }
+
+  async function loadStats() {
+    try {
+      const res = await fetch("/api/tickets");
+      if (!res.ok) return;
+      const all = await res.json();
+      document.getElementById("statTotal").textContent = all.length;
+      document.getElementById("statOpen").textContent = all.filter(t => t.status === "Open").length;
+      document.getElementById("statProgress").textContent = all.filter(t => t.status === "InProgress").length;
+      document.getElementById("statDone").textContent = all.filter(t => t.status === "Resolved" || t.status === "Closed").length;
+    } catch {}
+  }
+
+  async function loadTickets() {
+    const url = currentFilter ? `/api/tickets?status=${encodeURIComponent(currentFilter)}` : "/api/tickets";
+    try {
+      const res = await fetch(url);
+      const tickets = await res.json();
+      renderTickets(tickets);
+      loadStats();
+    } catch {
+      ticketList.innerHTML = '<div class="empty">Could not reach API.</div>';
+    }
+  }
+
+  function renderTickets(tickets) {
+    if (!tickets.length) {
+      ticketList.innerHTML = '<div class="empty">No tickets found. Create one on the left!</div>';
+      return;
+    }
+
+    ticketList.innerHTML = tickets.map(t => {
+      const dateStr = new Date(t.createdAt).toLocaleString();
+      const buttons = STATUSES.map(st => {
+        const isCurrent = t.status === st;
+        return `<button class="act-btn ${isCurrent ? "current" : ""}" ${isCurrent ? "disabled" : ""} onclick="updateStatus(${t.id}, '${st}')">${st}</button>`;
+      }).join("");
+
+      return `
+        <article class="ticket">
+          <div class="ticket-top">
+            <div class="ticket-title"><span class="ticket-id">#${t.id}</span>${escapeHtml(t.title)}</div>
+            <div class="badges">
+              <span class="badge p-${escapeHtml(t.priority)}">${escapeHtml(t.priority)}</span>
+              <span class="badge s-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span>
+            </div>
+          </div>
+          <div class="ticket-desc">${escapeHtml(t.description || "No description provided.")}</div>
+          <div class="ticket-foot">
+            <span class="ticket-time">Created: ${escapeHtml(dateStr)}</span>
+            <div class="actions">${buttons}</div>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function updateStatus(id, newStatus) {
+    try {
+      const res = await fetch(`/api/tickets/${id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert(`API Rejected (${res.status}): ${data.error || "Invalid transition"}`, "error");
+        return;
+      }
+      showAlert(`Ticket #${id} moved to ${newStatus}.`, "success");
+      await loadTickets();
+    } catch {
+      showAlert("Network error while updating status.", "error");
+    }
+  }
+
+  document.getElementById("ticketForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+    const priority = document.getElementById("priority").value;
+
+    try {
+      const res = await fetch("/api/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description, priority })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert(`API Rejected (${res.status}): ${data.error || "Invalid request"}`, "error");
+        return;
+      }
+      document.getElementById("title").value = "";
+      document.getElementById("description").value = "";
+      showAlert(`Ticket #${data.id} created!`, "success");
+      await loadTickets();
+    } catch {
+      showAlert("Network error while creating ticket.", "error");
+    }
+  });
+
+  document.getElementById("filterBar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
+    document.querySelectorAll("#filterBar .filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.status;
+    loadTickets();
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", () => {
+    checkHealth();
+    loadTickets();
+  });
+
+  checkHealth();
+  loadTickets();
+</script>
+</body>
+</html>
