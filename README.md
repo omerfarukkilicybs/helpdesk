@@ -20,12 +20,15 @@ Lifecycle diagram: [docs/workflow.md](docs/workflow.md)
 
 ## Run Locally
 
-```bash
-# Console app
-dotnet run --project Helpdesk.Console
+## Run with Docker
 
-# Web API (http://localhost:5022)
-dotnet run --project Helpdesk.Api
+```bash
+docker build -t helpdesk-api:1.0 .
+docker volume create helpdesk-data
+docker run -d --name helpdesk -p 8080:8080 \
+  -e HELPDESK_DATA_PATH=/data/tickets.json \
+  -v helpdesk-data:/data \
+  helpdesk-api:1.0
 ```
 
 ## API Endpoints
