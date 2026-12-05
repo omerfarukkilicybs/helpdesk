@@ -8,7 +8,7 @@ An internal IT Helpdesk & Ticketing backend built incrementally in C# (.NET 10),
 - Enforced status transitions (`Open -> InProgress -> Resolved -> Closed`)
 - Filtering by status and local JSON persistence (`tickets.json`)
 
-##Status Rules
+## Status Rules
 
 | Rule | Behavior |
 |---|---|
@@ -23,12 +23,8 @@ Lifecycle diagram: [docs/workflow.md](docs/workflow.md)
 ## Run with Docker
 
 ```bash
-docker build -t helpdesk-api:1.0 .
-docker volume create helpdesk-data
-docker run -d --name helpdesk -p 8080:8080 \
-  -e HELPDESK_DATA_PATH=/data/tickets.json \
-  -v helpdesk-data:/data \
-  helpdesk-api:1.0
+cp .env.example .env
+docker compose up -d --build
 ```
 
 ## API Endpoints
@@ -43,3 +39,5 @@ docker run -d --name helpdesk -p 8080:8080 \
 ## Decisions
 
 - [0001 - Start with JSON file storage before SQL](docs/adr/0001-json-storage.md)
+- [0002 - Persist tickets in PostgreSQL via Npgsql and Docker Compose](docs/adr/0002-postgres-with-npgsql.md)
+

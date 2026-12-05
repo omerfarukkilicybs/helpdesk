@@ -4,7 +4,7 @@ using Helpdesk.Models;
 
 namespace Helpdesk.Services;
 
-public class TicketService
+public class TicketService : ITicketService
 {
     private readonly string _filePath;
     private readonly List<Ticket> _tickets = new();
