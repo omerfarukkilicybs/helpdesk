@@ -1,0 +1,39 @@
+@host =http://localhost:5022
+
+### 1) Sağlık kontrolü (200 OK)
+GET {{host}}/api/health
+
+### 2) Yeni talep oluştur (201 Created)
+POST {{host}}/api/tickets
+Content-Type: application/json
+
+{
+  "title": "VPN bağlanmıyor",
+  "description": "Evden şirket ağına girilemiyor",
+  "priority": "High"
+}
+
+### 3) Tüm talepleri listele (200 OK)
+GET {{host}}/api/tickets
+
+### 4) Tek talep getir (200 OK)
+GET {{host}}/api/tickets/1
+
+### 5) Yasak geçiş: Open -> Closed (400 Bad Request)
+PATCH {{host}}/api/tickets/1/status
+Content-Type: application/json
+
+{
+  "status": "Closed"
+}
+
+### 6) Geçerli geçiş: Open -> InProgress (200 OK)
+PATCH {{host}}/api/tickets/1/status
+Content-Type: application/json
+
+{
+ "status": "InProgress"
+}
+
+### 7) Duruma göre filtrele (200 OK)
+GET {{host}}/api/tickets?status=InProgress

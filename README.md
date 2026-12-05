@@ -21,8 +21,21 @@ Lifecycle diagram: [docs/workflow.md](docs/workflow.md)
 ## Run Locally
 
 ```bash
+# Console app
 dotnet run --project Helpdesk.Console
+
+# Web API (http://localhost:5022)
+dotnet run --project Helpdesk.Api
 ```
+
+## API Endpoints
+
+- `GET /api/health`
+- `GET /api/tickets`
+- `GET /api/tickets/{id}`
+- `POST /api/tickets`
+- `PATCH /api/tickets/{id}/status`
+
 
 ## Decisions
 
