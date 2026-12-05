@@ -482,3 +482,4 @@ $RECYCLE.BIN/
 *.swp
 tickets.json
 *.slnx
+.env

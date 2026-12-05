@@ -10,8 +10,16 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-var dataPath = Environment.GetEnvironmentVariable("HELPDESK_DATA_PATH") ?? "tickets.json";
-builder.Services.AddSingleton(new TicketService(dataPath));
+var connString = Environment.GetEnvironmentVariable("DATABASE_URL");
+if (!string.IsNullOrWhiteSpace(connString))
+{
+    builder.Services.AddSingleton<ITicketService>(new PostgresTicketService(connString));
+}
+else
+{
+    var dataPath = Environment.GetEnvironmentVariable("HELPDESK_DATA_PATH") ?? "tickets.json";
+    builder.Services.AddSingleton<ITicketService>(new TicketService(dataPath));
+}
 
 var app = builder.Build();
 
@@ -22,7 +30,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 
-app.MapGet("/api/tickets", (TicketService service, TicketStatus? status) =>
+app.MapGet("/api/tickets", (ITicketService service, TicketStatus? status) =>
 {
     var tickets = status.HasValue
         ? service.GetByStatus(status.Value)
@@ -30,7 +38,7 @@ app.MapGet("/api/tickets", (TicketService service, TicketStatus? status) =>
     return Results.Ok(tickets);
 });
 
-app.MapGet("/api/tickets/{id:int}", (int id, TicketService service) =>
+app.MapGet("/api/tickets/{id:int}", (int id, ITicketService service) =>
 {
     var ticket = service.GetById(id);
     if (ticket is null)
@@ -39,7 +47,7 @@ app.MapGet("/api/tickets/{id:int}", (int id, TicketService service) =>
     return Results.Ok(ticket);
 });
 
-app.MapPost("/api/tickets", (CreateTicketRequest req, TicketService service) =>
+app.MapPost("/api/tickets", (CreateTicketRequest req, ITicketService service) =>
 {
     try
     {
@@ -52,7 +60,7 @@ app.MapPost("/api/tickets", (CreateTicketRequest req, TicketService service) =>
     }
 });
 
-app.MapPatch("/api/tickets/{id:int}/status", (int id, UpdateStatusRequest req, TicketService service) =>
+app.MapPatch("/api/tickets/{id:int}/status", (int id, UpdateStatusRequest req, ITicketService service) =>
 {
     try
     {
